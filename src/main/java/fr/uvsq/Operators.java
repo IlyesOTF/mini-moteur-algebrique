@@ -139,9 +139,9 @@ class Join implements Operator {
 
 /**
  * Base commune de UNION, INTERSECTION et DIFFERENCE.
- * Elle exécute les deux entrées, vérifie que les schémas sont identiques,
- * puis délègue le calcul à la sous-classe (méthode combine).
+ * Elle exécute les 2 entrées, vérifie si les schémas sont identiques et délègue le calcul à la sous-classe (méthode combine)
  */
+
 abstract class SetOperator implements Operator {
     private final Operator left;
     private final Operator right;
@@ -186,5 +186,19 @@ class Union extends SetOperator {
     @Override
     protected Stream<Row> combine(Table l, Table r) {
         return Stream.concat(l.getRows().stream(), r.getRows().stream());
+    }
+}
+
+/** INTERSECTION : lignes présentes dans les deux tables. */
+class Intersection extends SetOperator {
+    Intersection(Operator left, Operator right) { super(left, right); }
+
+    @Override
+    protected String name() { return "INTERSECTION"; }
+
+    @Override
+    protected Stream<Row> combine(Table l, Table r) {
+        Set<Row> droite = rowSet(r);
+        return l.getRows().stream().filter(droite::contains);
     }
 }
