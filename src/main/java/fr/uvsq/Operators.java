@@ -202,3 +202,17 @@ class Intersection extends SetOperator {
         return l.getRows().stream().filter(droite::contains);
     }
 }
+
+// DIFFERENCE : lignes de gauche absentes de droite
+class Difference extends SetOperator {
+    Difference(Operator left, Operator right) { super(left, right); }
+
+    @Override
+    protected String name() { return "DIFFERENCE"; }
+
+    @Override
+    protected Stream<Row> combine(Table l, Table r) {
+        Set<Row> droite = rowSet(r);
+        return l.getRows().stream().filter(row -> !droite.contains(row));
+    }
+}

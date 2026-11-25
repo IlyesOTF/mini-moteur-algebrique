@@ -62,6 +62,10 @@ public class PlanBuilder {
                 return new Intersection(build(node.getAsJsonObject("left")), build(node.getAsJsonObject("right")));
             }
 
+            case "DIFFERENCE" -> {
+                return new Difference(build(node.getAsJsonObject("left")), build(node.getAsJsonObject("right")));
+            }
+
             default -> throw new IllegalArgumentException("Type inconnu : " + type);
         }
     }
