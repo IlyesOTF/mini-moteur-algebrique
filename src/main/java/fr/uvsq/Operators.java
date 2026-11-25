@@ -3,6 +3,9 @@ package fr.uvsq;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 // Interface générale
 
@@ -131,3 +134,57 @@ class Join implements Operator {
 }
 
 
+
+// ---------------- Opérateurs ensemblistes ----------------
+
+/**
+ * Base commune de UNION, INTERSECTION et DIFFERENCE.
+ * Elle exécute les deux entrées, vérifie que les schémas sont identiques,
+ * puis délègue le calcul à la sous-classe (méthode combine).
+ */
+abstract class SetOperator implements Operator {
+    private final Operator left;
+    private final Operator right;
+
+    protected SetOperator(Operator left, Operator right) {
+        this.left = left;
+        this.right = right;
+    }
+
+    /** Nom de l'opérateur, utilisé dans le message d'erreur. */
+    protected abstract String name();
+
+    /** Calcule les lignes du résultat (avec d'éventuels doublons, retirés ensuite). */
+    protected abstract Stream<Row> combine(Table l, Table r);
+
+    @Override
+    public Table execute() {
+        Table l = left.execute();
+        Table r = right.execute();
+        if (!l.getColumns().equals(r.getColumns())) {
+            throw new IllegalArgumentException(name() + " : schémas incompatibles "
+                    + l.getColumns() + " et " + r.getColumns());
+        }
+        Table result = new Table(l.getColumns());
+        combine(l, r).distinct().forEach(result::addRow);
+        return result;
+    }
+
+    /** Lignes de la table rangées dans un Set (recherche rapide grâce à hashCode/equals). */
+    protected static Set<Row> rowSet(Table t) {
+        return t.getRows().stream().collect(Collectors.toSet());
+    }
+}
+
+/** UNION : lignes présentes dans l'une OU l'autre table. */
+class Union extends SetOperator {
+    Union(Operator left, Operator right) { super(left, right); }
+
+    @Override
+    protected String name() { return "UNION"; }
+
+    @Override
+    protected Stream<Row> combine(Table l, Table r) {
+        return Stream.concat(l.getRows().stream(), r.getRows().stream());
+    }
+}

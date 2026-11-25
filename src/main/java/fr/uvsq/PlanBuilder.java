@@ -54,6 +54,10 @@ public class PlanBuilder {
                 return new Join(left, right, leftCol, rightCol);
             }
 
+            case "UNION" -> {
+                return new Union(build(node.getAsJsonObject("left")), build(node.getAsJsonObject("right")));
+            }
+
             default -> throw new IllegalArgumentException("Type inconnu : " + type);
         }
     }
