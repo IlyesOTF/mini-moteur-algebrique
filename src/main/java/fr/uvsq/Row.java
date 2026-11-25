@@ -24,6 +24,27 @@ public class Row {
 
     public List<Object> getValues() { return values; }
 
+    /**
+     * Deux lignes sont égales si elles contiennent les mêmes valeurs dans le même ordre.
+     * Indispensable pour dédoublonner (UNION) et tester l'appartenance (INTERSECTION, DIFFERENCE).
+     */
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Row other)) {
+            return false;
+        }
+        return values.equals(other.values);
+    }
+
+    /** Cohérent avec equals : deux lignes égales ont le même hashCode (contrat de HashSet). */
+    @Override
+    public int hashCode() {
+        return values.hashCode();
+    }
+
     @Override
     public String toString() {
         return values.toString();
