@@ -19,7 +19,7 @@
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter</artifactId>
-			<version>5.10.1</version>
+			<version>5.9.1</version>
 			<scope>test</scope>
 		</dependency>
 
@@ -78,6 +78,50 @@
 					</execution>
 			</executions>
 		</plugin>
+
+    <!-- Checkstyle : règles de codage Google, vérifiées pendant la phase validate -->
+    <plugin>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-checkstyle-plugin</artifactId>
+      <version>3.6.0</version>
+      <configuration>
+        <configLocation>google_checks.xml</configLocation>
+        <consoleOutput>true</consoleOutput>
+        <includeTestSourceDirectory>true</includeTestSourceDirectory>
+        <failOnViolation>false</failOnViolation>
+      </configuration>
+      <executions>
+        <execution>
+          <id>checkstyle-validate</id>
+          <phase>validate</phase>
+          <goals>
+            <goal>check</goal>
+          </goals>
+        </execution>
+      </executions>
+    </plugin>
+
+    <!-- JaCoCo : couverture de code, rapport dans target/site/jacoco/index.html -->
+    <plugin>
+      <groupId>org.jacoco</groupId>
+      <artifactId>jacoco-maven-plugin</artifactId>
+      <version>0.8.14</version>
+      <executions>
+        <execution>
+          <id>prepare-agent</id>
+          <goals>
+            <goal>prepare-agent</goal>
+          </goals>
+        </execution>
+        <execution>
+          <id>report</id>
+          <phase>test</phase>
+          <goals>
+            <goal>report</goal>
+          </goals>
+        </execution>
+      </executions>
+    </plugin>
   </plugins>
 </build>
 
