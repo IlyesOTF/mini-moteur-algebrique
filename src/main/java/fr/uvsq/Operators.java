@@ -1,7 +1,9 @@
 package fr.uvsq;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -214,5 +216,44 @@ class Difference extends SetOperator {
     protected Stream<Row> combine(Table l, Table r) {
         Set<Row> droite = rowSet(r);
         return l.getRows().stream().filter(row -> !droite.contains(row));
+    }
+}
+
+// ---------------- Agrégation ----------------
+
+// SUM avec GROUP BY : une ligne par groupe, avec la somme de la colonne
+class Sum implements Operator {
+    private final Operator input;
+    private final List<String> groupBy;
+    private final String column;
+
+    Sum(Operator input, List<String> groupBy, String column) {
+        this.input = input;
+        this.groupBy = List.copyOf(groupBy);
+        this.column = column;
+    }
+
+    @Override
+    public Table execute() {
+        Table in = input.execute();
+        List<Integer> keyIdx = groupBy.stream().map(in::getColumnIndex).toList();
+        int sumIdx = in.getColumnIndex(column);
+
+        // clé du groupe -> somme (LinkedHashMap garde l'ordre d'apparition)
+        Map<List<Object>, Double> sommes = in.getRows().stream()
+                .collect(Collectors.groupingBy(
+                        row -> keyIdx.stream().map(row::get).toList(),
+                        LinkedHashMap::new,
+                        Collectors.summingDouble(row -> ((Number) row.get(sumIdx)).doubleValue())));
+
+        List<String> cols = new ArrayList<>(groupBy);
+        cols.add("sum_" + column);
+        Table result = new Table(cols);
+        sommes.forEach((cle, total) -> {
+            List<Object> vals = new ArrayList<>(cle);
+            vals.add(total == Math.rint(total) ? (Object) total.longValue() : total);
+            result.addRow(new Row(vals));
+        });
+        return result;
     }
 }

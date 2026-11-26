@@ -66,6 +66,13 @@ public class PlanBuilder {
                 return new Difference(build(node.getAsJsonObject("left")), build(node.getAsJsonObject("right")));
             }
 
+            case "SUM" -> {
+                Operator input = build(node.getAsJsonObject("input"));
+                List<String> groupBy = new ArrayList<>();
+                node.getAsJsonArray("groupBy").forEach(e -> groupBy.add(e.getAsString()));
+                return new Sum(input, groupBy, node.get("column").getAsString());
+            }
+
             default -> throw new IllegalArgumentException("Type inconnu : " + type);
         }
     }
