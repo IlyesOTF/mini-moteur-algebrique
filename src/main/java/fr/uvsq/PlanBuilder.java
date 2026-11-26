@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-// PlanBuilder construit un plan à partir du JSON
+/** Construit l'arbre d'opérateurs à partir du plan JSON. */
 public class PlanBuilder {
 
   private final Map<String, Table> tables; // tables déjà chargées
@@ -15,6 +15,7 @@ public class PlanBuilder {
     this.tables = tables;
   }
 
+  /** Construit l'opérateur correspondant au nœud JSON (récursif). */
   public Operator build(JsonObject node) throws IOException {
     String type = node.get("type").getAsString();
 
@@ -22,7 +23,9 @@ public class PlanBuilder {
       case "SCAN" -> {
         String tableName = node.get("table").getAsString();
         Table table = tables.get(tableName);
-        if (table == null) throw new IllegalArgumentException("Table inconnue : " + tableName);
+        if (table == null) {
+          throw new IllegalArgumentException("Table inconnue : " + tableName);
+        }
         return new Scan(table);
       }
 

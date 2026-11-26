@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/** Une table : liste de colonnes et liste de lignes. */
 public class Table {
   private final List<String> columns; // colonnes fixes
   private final List<Row> rows; // lignes
@@ -13,9 +14,12 @@ public class Table {
     this.rows = new ArrayList<>();
   }
 
+  /** Renvoie la position de la colonne, erreur si elle n'existe pas. */
   public int getColumnIndex(String colName) {
     int idx = columns.indexOf(colName);
-    if (idx == -1) throw new IllegalArgumentException("Colonne inconnue: " + colName);
+    if (idx == -1) {
+      throw new IllegalArgumentException("Colonne inconnue: " + colName);
+    }
     return idx;
   }
 

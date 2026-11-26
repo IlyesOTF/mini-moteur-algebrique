@@ -2,6 +2,7 @@ package fr.uvsq;
 
 import java.util.List;
 
+/** Une ligne de table : liste de valeurs immuable. */
 public class Row {
   private final List<Object> values;
 
@@ -17,10 +18,15 @@ public class Row {
     return (int) values.get(index);
   }
 
+  /** Renvoie la valeur à l'indice donné convertie en float. */
   public float getFloat(int index) {
     Object v = values.get(index);
-    if (v instanceof Float) return (float) v;
-    if (v instanceof Double) return ((Double) v).floatValue();
+    if (v instanceof Float) {
+      return (float) v;
+    }
+    if (v instanceof Double) {
+      return ((Double) v).floatValue();
+    }
     throw new ClassCastException("Valeur non convertible en float: " + v);
   }
 

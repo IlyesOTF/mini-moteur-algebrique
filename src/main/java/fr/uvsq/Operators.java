@@ -105,7 +105,9 @@ class Join implements Operator {
     // colonnes fusionnées
     List<String> mergedCols = new ArrayList<>(leftTable.getColumns());
     for (String c : rightTable.getColumns()) {
-      if (!mergedCols.contains(c)) mergedCols.add(c);
+      if (!mergedCols.contains(c)) {
+        mergedCols.add(c);
+      }
     }
 
     Table outTable = new Table(mergedCols);
@@ -113,14 +115,14 @@ class Join implements Operator {
     int leftIdx = leftTable.getColumns().indexOf(leftCol);
     int rightIdx = rightTable.getColumns().indexOf(rightCol);
 
-    for (Row lRow : leftTable.getRows()) {
-      for (Row rRow : rightTable.getRows()) {
-        if (Objects.equals(lRow.get(leftIdx), rRow.get(rightIdx))) {
-          List<Object> mergedVals = new ArrayList<>(lRow.getValues());
+    for (Row leftRow : leftTable.getRows()) {
+      for (Row rightRow : rightTable.getRows()) {
+        if (Objects.equals(leftRow.get(leftIdx), rightRow.get(rightIdx))) {
+          List<Object> mergedVals = new ArrayList<>(leftRow.getValues());
           for (int i = 0; i < rightTable.getColumns().size(); i++) {
             String c = rightTable.getColumns().get(i);
             if (!leftTable.getColumns().contains(c)) {
-              mergedVals.add(rRow.get(i));
+              mergedVals.add(rightRow.get(i));
             }
           }
           outTable.addRow(new Row(mergedVals));

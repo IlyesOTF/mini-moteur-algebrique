@@ -18,8 +18,8 @@ class OperatorsTest {
 
   @BeforeEach
   void chargerDonnees() throws IOException {
-    users = CSVUtils.readCSV("data/users.csv");
-    orders = CSVUtils.readCSV("data/orders.csv");
+    users = CsvUtils.readCsv("data/users.csv");
+    orders = CsvUtils.readCsv("data/orders.csv");
   }
 
   private static Row row(Object... valeurs) {
@@ -52,7 +52,7 @@ class OperatorsTest {
         new Project(
             new Join(new Scan(users), new Scan(orders), "id", "user_id"),
             List.of("amount", "name"));
-    Table attendu = CSVUtils.readCSV("expected/plan1_expected.csv");
+    Table attendu = CsvUtils.readCsv("expected/plan1_expected.csv");
 
     Table res = plan.execute();
     assertEquals(attendu.getColumns(), res.getColumns());

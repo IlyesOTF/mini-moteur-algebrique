@@ -7,16 +7,14 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
+/** Point d'entrée : exécute le plan JSON passé en argument. */
 public class ExecutePlan {
+  /** Lit le JSON, charge les CSV, exécute le plan et écrit le résultat. */
   public static void main(String[] args) throws Exception {
     if (args.length != 1) {
       System.out.println("Usage: java ExecutePlan config.json");
       return;
     }
-    // String csvPath2 =
-    // "/disk1/tag/ly/Documents/ens/form/cplProg/td/mkTD/cp4_alg_noter/chkPrjEtu/results/td4-miniprojet-etudiant/TSelect_output.csv";
-    // Table t2 = CSVUtils.readCSV(csvPath2);  // lecture CSV → Table
-
     String configFile = args[0];
 
     // Lire le fichier JSON
@@ -28,7 +26,7 @@ public class ExecutePlan {
     Map<String, Table> tables = new HashMap<>();
     for (String tableName : tablesJson.keySet()) {
       String csvPath = tablesJson.get(tableName).getAsString();
-      Table t = CSVUtils.readCSV(csvPath); // lecture CSV → Table
+      Table t = CsvUtils.readCsv(csvPath); // lecture CSV → Table
       tables.put(tableName, t);
     }
 
@@ -45,7 +43,7 @@ public class ExecutePlan {
         config.has("output") ? config.get("output").getAsString() : "results/output.csv";
 
     // Écrire le CSV avec schéma
-    CSVUtils.writeCSV(outputFile, resultTable);
+    CsvUtils.writeCsv(outputFile, resultTable);
 
     System.out.println("Résultat écrit dans " + outputFile);
   }

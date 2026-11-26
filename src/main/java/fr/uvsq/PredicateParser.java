@@ -8,16 +8,17 @@ package fr.uvsq;
  */
 public class PredicateParser {
 
-  // Interface fonctionnelle personnalisée
+  /** Condition testée sur une ligne d'une table. */
   public interface RowPredicate {
     boolean test(Row row, Table table);
   }
 
-  /** Parse un prédicat de type "colonne opérateur valeur" */
+  /** Parse un prédicat de type "colonne opérateur valeur". */
   public static RowPredicate parse(String expr) {
     String[] parts = expr.trim().split(" ", 3);
-    if (parts.length != 3)
+    if (parts.length != 3) {
       throw new IllegalArgumentException("Prédicat invalide, doit avoir 3 parties : " + expr);
+    }
 
     String col = parts[0];
     String op = parts[1];
@@ -39,14 +40,19 @@ public class PredicateParser {
       public boolean test(Row row, Table table) {
         final int finalColIndex = table.getColumnIndex(finalCol);
         Object cell = row.get(finalColIndex);
-        if (cell == null) return false;
+        if (cell == null) {
+          return false;
+        }
 
         // Comparaison numérique si possible
         Double leftNum = null;
         Double rightNum = null;
         try {
-          if (cell instanceof Number n) leftNum = n.doubleValue();
-          else leftNum = Double.parseDouble(cell.toString());
+          if (cell instanceof Number n) {
+            leftNum = n.doubleValue();
+          } else {
+            leftNum = Double.parseDouble(cell.toString());
+          }
 
           rightNum = Double.parseDouble(finalVal);
         } catch (NumberFormatException e) {

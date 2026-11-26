@@ -27,12 +27,12 @@ class RowTest {
   }
 
   @Test
-  void lOrdreDesValeursCompte() {
+  void ordreDesValeursCompte() {
     assertNotEquals(new Row(List.of(1, 2)), new Row(List.of(2, 1)));
   }
 
   @Test
-  void uneLigneNestPasEgaleANullNiAUnAutreType() {
+  void ligneDifferenteDeNullEtDunAutreType() {
     Row a = new Row(List.of(1));
     assertNotEquals(null, a);
     assertNotEquals("1", a);

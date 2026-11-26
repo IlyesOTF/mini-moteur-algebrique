@@ -22,8 +22,8 @@ class SetOperatorsTest {
 
   @BeforeEach
   void chargerDonnees() throws IOException {
-    users = CSVUtils.readCSV("data/users.csv");
-    orders = CSVUtils.readCSV("data/orders.csv");
+    users = CsvUtils.readCsv("data/users.csv");
+    orders = CsvUtils.readCsv("data/orders.csv");
     moinsDe28 = new Select(new Scan(users), PredicateParser.parse("age < 28"));
     plusDe20 = new Select(new Scan(users), PredicateParser.parse("age > 20"));
   }
@@ -41,7 +41,7 @@ class SetOperatorsTest {
   }
 
   @Test
-  void unionDUneTableAvecElleMemeNeDoublePas() {
+  void unionAvecElleMemeSansDoublon() {
     Table res = new Union(new Scan(users), new Scan(users)).execute();
     assertEquals(users.getRows(), res.getRows());
   }
@@ -59,7 +59,7 @@ class SetOperatorsTest {
   }
 
   @Test
-  void differenceDUneTableAvecElleMemeEstVide() {
+  void differenceAvecElleMemeVide() {
     Table res = new Difference(new Scan(users), new Scan(users)).execute();
     assertTrue(res.getRows().isEmpty());
     assertEquals(users.getColumns(), res.getColumns());
@@ -85,8 +85,10 @@ class SetOperatorsTest {
     String json =
         """
         {"type": "UNION",
-         "left":  {"type": "SELECT", "predicate": "age < 28", "input": {"type": "SCAN", "table": "users"}},
-         "right": {"type": "SELECT", "predicate": "age > 20", "input": {"type": "SCAN", "table": "users"}}}
+         "left":  {"type": "SELECT", "predicate": "age < 28",
+                   "input": {"type": "SCAN", "table": "users"}},
+         "right": {"type": "SELECT", "predicate": "age > 20",
+                   "input": {"type": "SCAN", "table": "users"}}}
         """;
     JsonObject plan = JsonParser.parseString(json).getAsJsonObject();
     Table res = new PlanBuilder(Map.of("users", users)).build(plan).execute();

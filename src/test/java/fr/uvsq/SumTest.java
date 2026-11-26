@@ -19,8 +19,8 @@ class SumTest {
 
   @BeforeEach
   void chargerDonnees() throws IOException {
-    users = CSVUtils.readCSV("data/users.csv");
-    orders = CSVUtils.readCSV("data/orders.csv");
+    users = CsvUtils.readCsv("data/users.csv");
+    orders = CsvUtils.readCsv("data/orders.csv");
   }
 
   private static Row row(Object... valeurs) {
