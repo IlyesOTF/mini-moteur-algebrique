@@ -1,0 +1,12 @@
+{
+  "tables": {"users": "data/users.csv", "orders": "data/orders.csv"},
+  "output": "results/join.csv",
+  "plan": {
+    "type": "PROJECT", "columns": ["amount", "name"],
+    "input": {
+      "type": "JOIN", "onLeft": "id", "onRight": "user_id",
+      "left": {"type": "SCAN", "table": "users"},
+      "right": {"type": "SCAN", "table": "orders"}
+    }
+  }
+}

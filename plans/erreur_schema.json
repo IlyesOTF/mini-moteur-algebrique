@@ -1,0 +1,5 @@
+{
+  "tables": {"users": "data/users.csv", "orders": "data/orders.csv"},
+  "output": "results/erreur.csv",
+  "plan": {"type": "UNION", "left": {"type": "SCAN", "table": "users"}, "right": {"type": "SCAN", "table": "orders"}}
+}
