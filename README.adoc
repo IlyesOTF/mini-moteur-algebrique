@@ -258,7 +258,7 @@ R = PROJ R2 name amount
 
 * `Row` : ajout de `equals` et `hashCode` basés sur les valeurs. Sans ça deux lignes identiques étaient vues comme différentes, impossible d'enlever les doublons.
 * `Operators.java` : ajout des nouveaux opérateurs (les anciens n'ont pas changé).
-* `PlanBuilder` : ajout des cas `UNION`, `INTERSECTION`, `DIFFERENCE` et `SUM` pour pouvoir les utiliser dans un plan JSON.
+* `PlanBuilder` : le `switch` est remplacé par un registre (`Map<String, Function<JsonObject, Operator>>`) qui associe chaque type JSON à une lambda ; les nouveaux opérateurs y sont ajoutés avec une ligne `registre.put(...)`.
 * `pom.xml` : JUnit 5.9.1, checkstyle, JaCoCo.
 
 > Quelles nouvelles classes avez-vous ajoutées et quel est leur rôle ?
@@ -270,7 +270,7 @@ R = PROJ R2 name amount
 
 > Comment avez-vous intégré les nouveaux opérateurs (UNION, INTERSECTION, DIFFERENCE et l’agrégation) au mécanisme d’évaluation existant ?
 
-Ils implémentent l'interface `Operator` comme `Select`, `Project` et `Join` : une méthode `Table execute()`. On peut donc les emboîter avec les autres dans l'arbre du plan. `PlanBuilder` les construit à partir des champs `left`/`right` (ensemblistes) ou `input`/`groupBy`/`column` (`SUM`). Exemples dans `plans/`.
+Ils implémentent l'interface `Operator` comme `Select`, `Project` et `Join` : une méthode `Table execute()`. On peut donc les emboîter avec les autres dans l'arbre du plan. Chacun a une entrée dans le registre de `PlanBuilder`, qui les construit à partir des champs `left`/`right` (ensemblistes) ou `input`/`groupBy`/`column` (`SUM`). Exemples dans `plans/`.
 
 > Comment déterminez-vous que deux lignes sont identiques pour les opérateurs ensemblistes ?
 
@@ -278,7 +278,7 @@ Avec `Row.equals` : deux lignes sont égales si leurs listes de valeurs sont ég
 
 > Quels tests avez-vous ajoutés pour vérifier les nouveaux opérateurs et que vérifient-ils ?
 
-24 tests JUnit 5 (voir `RENDU.md`) :
+25 tests JUnit 5 (voir `RENDU.md`) :
 * `RowTest` : égalité des lignes, hashCode, `HashSet` sans doublon.
 * `OperatorsTest` : SELECT, PROJECT, JOIN (comparé à `expected/plan1_expected.csv`), PredicateParser.
 * `SetOperatorsTest` : UNION / INTERSECTION / DIFFERENCE sur `data/users.csv`, absence de doublons, erreur de schéma, plan JSON.
@@ -332,7 +332,6 @@ Une `Table` garde la liste des noms de colonnes (`List<String>`) et chaque `Row`
 
 > Quelles évolutions peut-on envisager ?
 
-* Remplacer le `switch` de `PlanBuilder` par un registre d'opérateurs (`Map<String, ...>`).
 * Passer `Select`, `Project` et `Join` en streams.
 * Autres agrégations (COUNT, AVG, MIN, MAX), prédicats avec AND / OR.
 * Traduction des fichiers `.alg` en JSON.

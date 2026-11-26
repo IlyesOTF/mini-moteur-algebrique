@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -71,5 +73,13 @@ class OperatorsTest {
   @Test
   void predicatMalFormeLeveUneErreur() {
     assertThrows(IllegalArgumentException.class, () -> PredicateParser.parse("age<25"));
+  }
+
+  @Test
+  void typeInconnuDansLePlanLeveUneErreur() {
+    PlanBuilder builder = new PlanBuilder(Map.of("users", users));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> builder.build(JsonParser.parseString("{\"type\": \"MAX\"}").getAsJsonObject()));
   }
 }
