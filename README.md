@@ -1,5 +1,7 @@
 # Mini moteur algébrique en Java
 
+**Projet final du cours de Complément de programmation, M1 IRS (Informatique, Réseaux et Systèmes), Université Paris-Saclay.**
+
 Moteur d'exécution de requêtes d'algèbre relationnelle, en ligne de commande. Il lit des tables CSV et un plan d'exécution JSON, évalue l'arbre d'opérateurs et écrit le résultat dans un fichier CSV.
 
 Projet d'extension d'un code existant : le point de départ est le projet d'un étudiant de l'année précédente (opérateurs `SCAN`, `SELECT`, `PROJECT`, `JOIN`), fourni par l'enseignant. Les deux premiers commits de l'historique correspondent à ce code d'origine ; tout ce qui suit est mon travail.
@@ -88,7 +90,3 @@ java -jar target/td4_alg-1.0-SNAPSHOT-jar-with-dependencies.jar plans/union.json
 ```
 
 Sous Windows, remplacer `./mvnw` par `mvnw.cmd`. Le rapport de couverture est généré dans `target/site/jacoco/index.html`.
-
----
-
-Projet réalisé dans le cadre du M1 IRS Paris-Saclay (cours de complément de programmation).
