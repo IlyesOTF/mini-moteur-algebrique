@@ -1,28 +1,33 @@
 # Mini moteur algébrique en Java
 
-**Projet final du cours de Complément de programmation, M1 IRS (Informatique, Réseaux et Systèmes), Université Paris-Saclay.**
+Projet final du cours de Complément de programmation, M1 IRS (Informatique, Réseaux et Systèmes) à l'Université Paris-Saclay.
 
-Moteur d'exécution de requêtes d'algèbre relationnelle, en ligne de commande. Il lit des tables CSV et un plan d'exécution JSON, évalue l'arbre d'opérateurs et écrit le résultat dans un fichier CSV.
+Le programme exécute des requêtes d'algèbre relationnelle : il lit des tables en CSV et un plan d'exécution en JSON, évalue l'arbre d'opérateurs et écrit le résultat dans un CSV.
 
-Projet d'extension d'un code existant : le point de départ est le projet d'un étudiant de l'année précédente (opérateurs `SCAN`, `SELECT`, `PROJECT`, `JOIN`), fourni par l'enseignant. Les deux premiers commits de l'historique correspondent à ce code d'origine ; tout ce qui suit est mon travail.
+Je ne suis pas parti de zéro : le sujet consistait à reprendre le projet d'un étudiant de l'année précédente, fourni par l'enseignant, et à l'étendre, comme on le ferait en entreprise sur du code existant. Ce code d'origine savait faire `SCAN`, `SELECT`, `PROJECT` et `JOIN`. Il correspond aux deux premiers commits de l'historique, et tout ce qui vient après est mon travail.
 
-## Ma contribution
+## Ce que j'ai ajouté
 
-- **Opérateurs ensemblistes** `UNION`, `INTERSECTION`, `DIFFERENCE` : schéma identique obligatoire (sinon erreur explicite), résultat sans doublons.
-- **Agrégation** `SUM` avec `GROUP BY` (par exemple, total des commandes par client après une jointure).
-- **Refonte architecturale** :
-  - `Row` : `equals` / `hashCode` basés sur les valeurs, indispensables pour dédoublonner (`distinct()`, `Set<Row>`).
-  - Classe abstraite `SetOperator` (patron **Template Method**) : exécution des deux entrées, vérification du schéma et dédoublonnage en commun ; chaque sous-classe ne fournit que sa méthode `combine()`.
-  - `PlanBuilder` : le `switch` sur le type d'opérateur est remplacé par un **registre** `Map<String, Function<JsonObject, Operator>>`. Ajouter un opérateur = une ligne, sans modifier `build()` (principe ouvert/fermé).
-- **Tests** : 25 tests JUnit 5 (au départ, un seul `assertTrue(true)`).
-- **Qualité** : passage au style Google (Checkstyle à la phase `validate`), couverture de code avec JaCoCo (72 % des instructions).
-- **Git** : développement sur une branche `feature/mma-etendu`, un commit par étape, puis merge dans `master`.
+Les opérateurs `UNION`, `INTERSECTION` et `DIFFERENCE`, qui exigent que les deux tables aient les mêmes colonnes (sinon, erreur explicite) et ne renvoient pas de doublons. J'ai aussi ajouté une agrégation `SUM` avec `GROUP BY`, qui permet par exemple de calculer le total des commandes par client après une jointure.
 
-Le détail des choix et des difficultés rencontrées est dans [RENDU.md](RENDU.md), les réponses aux questions de conception dans [docs/QUESTIONS.md](docs/QUESTIONS.md).
+Le premier problème est venu de `Row`, qui n'avait ni `equals` ni `hashCode` : deux lignes identiques étaient considérées comme différentes, donc impossible d'enlever les doublons. Je les ai ajoutés, en comparant les valeurs des lignes.
 
-## Exemple
+En écrivant les trois opérateurs ensemblistes, je me suis rendu compte qu'ils faisaient tous la même chose, sauf le calcul final : exécuter les deux entrées, vérifier les colonnes, dédoublonner. J'ai donc mis cette partie commune dans une classe abstraite `SetOperator` (patron Template Method), et chaque opérateur ne fournit que sa méthode `combine()`.
 
-Données (`data/`) :
+`PlanBuilder` choisissait l'opérateur avec un gros `switch`, qu'il fallait modifier à chaque nouvel opérateur. Je l'ai remplacé par un registre, une `Map` qui associe chaque type JSON à une lambda qui construit l'opérateur. Ajouter un opérateur se fait maintenant en une ligne.
+
+À côté de ça :
+
+- 25 tests JUnit 5 (au départ, il n'y avait qu'un `assertTrue(true)`) ;
+- Checkstyle avec les règles Google : il y avait 557 avertissements à l'activation, surtout à cause de l'indentation du code d'origine ;
+- JaCoCo pour la couverture, qui est à 72 % ;
+- le travail fait sur une branche `feature/mma-etendu`, puis mergé dans `master`.
+
+Le compte rendu complet, avec les difficultés rencontrées, est dans [RENDU.md](RENDU.md), et les réponses aux questions de conception sont dans [docs/QUESTIONS.md](docs/QUESTIONS.md).
+
+## Un exemple
+
+Avec ces deux tables (`data/`) :
 
 ```text
 users.csv          orders.csv
@@ -33,7 +38,7 @@ id,name,age        id,user_id,amount
 4,David,19         13,3,50
 ```
 
-Plan `plans/sum.json` : total des commandes par client.
+ce plan (`plans/sum.json`) fait la jointure entre clients et commandes, puis additionne les montants par client :
 
 ```json
 {
@@ -50,7 +55,7 @@ Plan `plans/sum.json` : total des commandes par client.
 }
 ```
 
-Résultat (`results/sum.csv`) :
+et donne :
 
 ```text
 name,sum_amount
@@ -59,34 +64,17 @@ Bob,300
 Charlie,50
 ```
 
-D'autres plans sont dans [`plans/`](plans) (union, intersection, différence, jointure, erreur de schéma), avec leurs résultats dans [`results/`](results).
+Il y a d'autres plans dans [`plans/`](plans) (union, intersection, différence, jointure, et un cas d'erreur de schéma), avec leurs résultats dans [`results/`](results).
 
-## Opérateurs disponibles
+Côté plan JSON, chaque nœud a un `type` : `SCAN` (avec `table`), `SELECT` (`input`, `predicate` comme `age < 25` ou `name = 'Bob'`), `PROJECT` (`input`, `columns`), `JOIN` (`left`, `right`, `onLeft`, `onRight`), `UNION` / `INTERSECTION` / `DIFFERENCE` (`left`, `right`) et `SUM` (`input`, `column`, et `groupBy` si on veut grouper).
 
-| Type | Paramètres | Effet |
-|---|---|---|
-| `SCAN` | `table` | Lit une table |
-| `SELECT` | `input`, `predicate` (`age < 25`, `name = 'Bob'`) | Sélection |
-| `PROJECT` | `input`, `columns` | Projection |
-| `JOIN` | `left`, `right`, `onLeft`, `onRight` | Équi-jointure |
-| `UNION` / `INTERSECTION` / `DIFFERENCE` | `left`, `right` | Opérations ensemblistes sans doublons |
-| `SUM` | `input`, `column`, `groupBy` (optionnel) | Somme, éventuellement par groupe |
+## Lancer le projet
 
-## Stack
-
-- Java 17, Maven (Maven Wrapper inclus)
-- Gson pour la lecture des plans JSON
-- JUnit 5, JaCoCo, Checkstyle (règles Google)
-- Évaluation fonctionnelle avec les streams (`filter`, `distinct`, `Collectors.groupingBy`)
-
-## Compiler, tester, lancer
+Java 17, Maven (wrapper inclus) et Gson pour lire le JSON.
 
 ```bash
-# Compiler, vérifier le style, lancer les tests et construire le jar
 ./mvnw verify
-
-# Exécuter un plan (depuis la racine du projet)
 java -jar target/td4_alg-1.0-SNAPSHOT-jar-with-dependencies.jar plans/union.json
 ```
 
-Sous Windows, remplacer `./mvnw` par `mvnw.cmd`. Le rapport de couverture est généré dans `target/site/jacoco/index.html`.
+`./mvnw verify` compile, vérifie le style, lance les tests et construit le jar. Le rapport de couverture se trouve ensuite dans `target/site/jacoco/index.html`. Sous Windows, c'est `mvnw.cmd` au lieu de `./mvnw`.
